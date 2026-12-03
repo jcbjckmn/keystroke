@@ -4,208 +4,237 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Keystroke">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#141312">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Keystroke</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Keystroke: a guitar teacher that listens. Teal and warm orange. */
+/*
+  Direction (unslop by @heydamir, CC BY 4.0)
+  Product: a free practice room that listens to your guitar and teaches tuning, chords, notes and simple songs
+  Character: patient, tactile, a little warm
+  World: a guitar on a stand in a lamp-lit room: rosewood, pearl inlays, nickel strings, an orange pick
+  Moments: the rosewood fretboard, the song lane on dark wood, the tuner's tick-mark scale
+  Signature: an orange pick marks where you are (logo, song playhead, tuner needle)
+*/
 :root {
-  --bg: #fff8f1; --surface: #ffffff; --fg: #2a1d14; --muted: #7a6656; --line: #f0dfcf;
-  --accent: #0f8a84; --accent-ink: #ffffff; --accent-soft: #dff3f1;
-  --hint: #ff8a2b; --hint-ink: #3b1a00; --good: #1b8a4c; --bad: #d23a2c;
-  --wood: #f6e7d6; --fret: #c9ad8f; --nut: #3a2a1d; --str: #8a7462;
-  --stage: #fff1e3; --lane: #ecd6bf;
-  --s1: #ff8a2b; --s2: #14a39a; --s3: #e6ad1c; --s4: #3f8fd8; --s5: #9b6be0; --s6: #e5566b;
-  --chip: #ffe8d6; --chip-ink: #6b3300;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #f7f6f4; --surface: #ffffff; --raised: #f1efec; --fg: #1c1917; --fg2: #57534e; --muted: #78716c;
+  --line: rgba(28, 25, 23, 0.09); --line2: rgba(28, 25, 23, 0.16);
+  --accent: #f07a2a; --accent-ink: #1c0b00; --accent-text: #c2410c;
+  --good: #16a34a; --bad: #dc2626;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14110f; --surface: #201a16; --fg: #f6ece4; --muted: #b5a495; --line: #3a2f28;
-    --accent: #2ec4b6; --accent-ink: #062320; --accent-soft: #173330;
-    --hint: #ff9a45; --hint-ink: #2e1400; --good: #4cc880; --bad: #ff7b6f;
-    --wood: #2b221c; --fret: #6e5a48; --nut: #e9dccf; --str: #a8927f;
-    --stage: #1b1612; --lane: #3a2f28; --chip: #3a2a1d; --chip-ink: #ffcf9f;
+    --bg: #141312; --surface: #1c1a18; --raised: #262421; --fg: #efe9de; --fg2: #aaa398; --muted: #8a847a;
+    --line: rgba(239, 233, 222, 0.08); --line2: rgba(239, 233, 222, 0.14);
+    --accent: #ff8f3f; --accent-ink: #1c0b00; --accent-text: #ff9d57;
+    --good: #4cc38a; --bad: #e5484d; --shadow: none;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #14110f; --surface: #201a16; --fg: #f6ece4; --muted: #b5a495; --line: #3a2f28;
-  --accent: #2ec4b6; --accent-ink: #062320; --accent-soft: #173330;
-  --hint: #ff9a45; --hint-ink: #2e1400; --good: #4cc880; --bad: #ff7b6f;
-  --wood: #2b221c; --fret: #6e5a48; --nut: #e9dccf; --str: #a8927f;
-  --stage: #1b1612; --lane: #3a2f28; --chip: #3a2a1d; --chip-ink: #ffcf9f;
+  --bg: #141312; --surface: #1c1a18; --raised: #262421; --fg: #efe9de; --fg2: #aaa398; --muted: #8a847a;
+  --line: rgba(239, 233, 222, 0.08); --line2: rgba(239, 233, 222, 0.14);
+  --accent: #ff8f3f; --accent-ink: #1c0b00; --accent-text: #ff9d57;
+  --good: #4cc38a; --bad: #e5484d; --shadow: none;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body);
-  padding-block: max(12px, env(safe-area-inset-top, 0px)) 24px;
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font);
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.app { max-width: 1100px; margin: 0 auto; display: grid; gap: 10px; }
-h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.15; }
-h1 { font-size: 24px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
-h1 .pick { width: 22px; height: 24px; background: var(--hint); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; clip-path: polygon(0 0,100% 0,100% 45%,50% 100%,0 45%); border-radius: 8px 8px 50% 50%; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); }
+.app { max-width: 1120px; margin: 0 auto; display: grid; gap: 12px; }
+h1, h2, h3 { margin: 0; line-height: 1.15; font-weight: 500; }
+h1 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+h1 .pick { width: 18px; height: 20px; display: block; }
+h1 .pick path { fill: var(--accent); }
 h2 { font-size: 18px; }
-h3 { font-size: 15px; }
+h3 { font-size: 14px; }
 p { margin: 0; }
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.sub { color: var(--muted); font-size: 14px; }
-.top { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.sub { color: var(--fg2); font-size: 14px; }
+.top { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 4px 0; }
 
-.mic { background: var(--surface); border-left: 6px solid var(--hint); border-radius: 16px; padding: 10px 14px; display: grid; gap: 6px; box-shadow: 0 1px 2px rgba(42,29,20,.06); }
-.microw { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.meter { width: 110px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.meter i { display: block; height: 100%; width: 0; background: var(--hint); transition: width .06s linear; }
-.heard { font: 700 20px var(--font-display); min-width: 3.5ch; color: var(--accent); }
-.micstat { flex: 1 1 220px; min-width: 0; font-size: 14px; color: var(--muted); }
+.mic { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; display: grid; gap: 4px; box-shadow: var(--shadow); }
+.microw { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.meter { width: 96px; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--fg2); transition: width 60ms linear; }
+.heard { font: 500 16px var(--mono); min-width: 4ch; color: var(--fg); font-variant-numeric: tabular-nums; }
+.micstat { flex: 1 1 220px; min-width: 0; font-size: 14px; color: var(--fg2); }
 .micstat.err { color: var(--bad); }
-.mset summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; }
-.mset .grid { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 8px 0 4px; }
+.mset summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; width: max-content; }
+.mset .grid { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 8px 0 4px; }
 
-.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-.tab { background: none; border: 0; border-radius: 999px; white-space: nowrap; padding: 10px 18px; min-height: 44px; font: 600 15px var(--font-display); color: var(--muted); cursor: pointer; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px; background: var(--raised); border-radius: 12px; width: max-content; max-width: 100%; }
+.tab { background: none; border: 0; border-radius: 8px; white-space: nowrap; padding: 8px 16px; min-height: 40px; font: 500 15px var(--font); color: var(--fg2); cursor: pointer; transition: color 150ms var(--ease), background-color 150ms var(--ease); }
 .tab:hover { color: var(--fg); }
-.tab[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: 0 3px 0 var(--hint); }
+.tab[aria-selected="true"] { color: var(--fg); background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 0 0 0 1px var(--line); }
 
-.panel { background: var(--surface); border-top: 4px solid var(--hint); border-radius: 16px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(42,29,20,.06); }
-.panel > section { display: grid; gap: 12px; align-content: start; }
-.row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.btn { background: var(--chip); border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; font-weight: 600; font-size: 15px; color: var(--chip-ink); cursor: pointer; }
-.btn:hover { filter: brightness(.97); }
-.btn.primary { background: var(--hint); color: var(--hint-ink); }
-.btn.ghost { background: none; border: 1px solid var(--line); color: var(--fg); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; box-shadow: var(--shadow); }
+.panel > section { display: grid; gap: 16px; align-content: start; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.btn { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; min-height: 44px; font-weight: 500; font-size: 15px; color: var(--fg); cursor: pointer; transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.btn:hover { background: var(--line2); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(0.96); background: var(--accent); }
+.btn.ghost { background: var(--surface); }
+.btn.ghost:hover { background: var(--raised); }
 .btn:disabled { opacity: .5; cursor: default; }
-.seg { display: inline-flex; background: var(--accent-soft); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
-.seg button { border: 0; background: none; border-radius: 9px; padding: 8px 14px; min-height: 40px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--hint); color: var(--hint-ink); }
-.inl { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 15px; }
+.seg { display: inline-flex; background: var(--raised); border-radius: 10px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; border-radius: 6px; padding: 6px 12px; min-height: 36px; font-weight: 500; color: var(--fg2); cursor: pointer; transition: color 150ms var(--ease), background-color 150ms var(--ease); }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 0 0 0 1px var(--line); }
+.inl { display: inline-flex; gap: 8px; align-items: center; color: var(--fg2); font-size: 15px; }
 .inl input[type=range] { accent-color: var(--accent); width: 120px; }
-.inl output { min-width: 3ch; font-variant-numeric: tabular-nums; color: var(--fg); }
-select, textarea, input[type=text] { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 42px; }
-textarea { width: 100%; min-height: 120px; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; }
-.big { font: 700 64px/1 var(--font-display); letter-spacing: -0.02em; }
+.inl input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
+.inl output { min-width: 4ch; font: 400 14px var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+select, textarea, input[type=text] { background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 8px 12px; min-height: 44px; font-size: 16px; }
+textarea { width: 100%; min-height: 128px; font: 14px/1.45 var(--mono); }
+.big { font: 500 56px/1 var(--font); letter-spacing: -0.02em; }
 .ok { color: var(--good); } .no { color: var(--bad); }
-.card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-.note { font-size: 14px; color: var(--muted); background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; }
+.note { font-size: 14px; color: var(--fg2); background: var(--raised); border-radius: 10px; padding: 8px 12px; }
 
 /* tuner */
-.tuner { display: grid; justify-items: center; gap: 10px; padding: 6px 0; }
-.tnote { font: 700 92px/1 var(--font-display); min-height: 92px; display: flex; align-items: flex-start; gap: 4px; transition: color .15s; }
-.tnote small { font-size: 28px; color: var(--muted); margin-top: 8px; }
+.tuner { display: grid; justify-items: center; gap: 16px; padding: 12px 0 4px; }
+.tnote { font: 500 96px/1 var(--font); letter-spacing: -0.03em; min-height: 96px; display: flex; align-items: flex-start; gap: 4px; transition: color 150ms var(--ease); }
+.tnote small { font: 400 24px var(--mono); color: var(--muted); margin-top: 8px; letter-spacing: 0; }
 .tnote.intune { color: var(--good); }
-.gauge { position: relative; width: min(640px, 100%); height: 64px; }
-.gauge .scale { position: absolute; inset: 22px 0 auto 0; height: 22px; border-radius: 11px; background: linear-gradient(90deg, var(--bad) 0%, var(--hint) 35%, var(--good) 46%, var(--good) 54%, var(--hint) 65%, var(--bad) 100%); opacity: .35; }
-.gauge .mid { position: absolute; left: 50%; top: 10px; width: 2px; height: 46px; background: var(--fg); opacity: .5; transform: translateX(-1px); }
-.gauge .needle { position: absolute; top: 4px; left: 50%; width: 6px; height: 58px; border-radius: 3px; background: var(--fg); transform: translateX(-3px); transition: left .08s linear, background .15s; }
+.gauge { position: relative; width: min(640px, 100%); height: 84px; }
+.gauge .zone { position: absolute; left: 47.5%; width: 5%; top: 16px; height: 36px; border-radius: 4px; background: var(--good); opacity: .14; }
+.gauge .ruler { position: absolute; inset: 16px 0 auto 0; height: 36px; border-bottom: 1px solid var(--line2); }
+.gauge .ruler i { position: absolute; bottom: 0; width: 1px; height: 10px; background: var(--muted); opacity: .6; transform: translateX(-0.5px); }
+.gauge .ruler i.maj { height: 20px; opacity: 1; }
+.gauge .ruler i.mid { height: 36px; background: var(--fg); }
+.gauge .lab { position: absolute; top: 58px; font: 400 12px var(--mono); color: var(--muted); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.gauge .needle { position: absolute; top: 0; left: 50%; width: 2px; height: 56px; background: var(--fg); transform: translateX(-1px); transition: left 80ms linear, background-color 150ms var(--ease); }
+.gauge .needle svg { position: absolute; top: -4px; left: -8px; width: 18px; height: 20px; }
+.gauge .needle path { fill: var(--accent); transition: fill 150ms var(--ease); }
 .gauge .needle.intune { background: var(--good); }
-.gauge .lab { position: absolute; top: 46px; font-size: 12px; color: var(--muted); transform: translateX(-50%); }
-.tcents { font-size: 18px; font-weight: 600; min-height: 27px; text-align: center; }
+.gauge .needle.intune path { fill: var(--good); }
+.tcents { font-size: 16px; font-weight: 500; min-height: 24px; text-align: center; }
+.tcents .c { font: 400 14px var(--mono); color: var(--muted); margin-left: 8px; }
 .strings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.sbtn { border: 2px solid var(--line); background: var(--surface); border-radius: 14px; min-width: 66px; min-height: 64px; padding: 6px 10px; cursor: pointer; display: grid; justify-items: center; }
-.sbtn b { font: 700 22px var(--font-display); }
-.sbtn span { font-size: 12px; color: var(--muted); }
-.sbtn.on { border-color: var(--hint); }
+.sbtn { border: 1px solid var(--line2); background: var(--surface); border-radius: 12px; min-width: 76px; min-height: 64px; padding: 8px 12px; cursor: pointer; display: grid; justify-items: center; gap: 2px; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+.sbtn:hover { background: var(--raised); }
+.sbtn b { font: 500 20px var(--font); }
+.sbtn span { font: 400 12px var(--mono); color: var(--muted); }
+.sbtn.on { border-color: var(--accent); }
 .sbtn.done { border-color: var(--good); }
-.sbtn.done span::after { content: ' ✓'; color: var(--good); }
+.sbtn.done span { color: var(--good); }
+.sbtn.done span::after { content: ' ✓'; }
 
 /* chords */
-.cgrid { display: flex; flex-wrap: wrap; gap: 6px; }
-.cbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; min-width: 56px; min-height: 44px; padding: 6px 10px; font: 600 16px var(--font-display); cursor: pointer; }
-.cbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.cgroup { display: grid; gap: 6px; }
-.cgroup h3 { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
-.chordview { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
-.cd { width: 170px; height: auto; }
+.cgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cbtn { border: 1px solid var(--line2); background: var(--surface); border-radius: 10px; min-width: 56px; min-height: 44px; padding: 8px 12px; font: 500 15px var(--font); cursor: pointer; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
+.cbtn:hover { background: var(--raised); }
+.cbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.cgroup { display: grid; gap: 8px; }
+.cgroup h3 { color: var(--muted); font-size: 13px; font-weight: 500; }
+.chordview { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+#lookDia, #pracNow, #ccNow { background: var(--raised); border-radius: 16px; padding: 12px 20px 8px; }
+.cd { width: 170px; height: auto; display: block; }
 .cd.small { width: 110px; }
-.cd .s { stroke: var(--str); stroke-width: 1.4; }
-.cd .f { stroke: var(--fret); stroke-width: 1.4; }
-.cd .nut { fill: var(--nut); }
-.cd .dot { fill: var(--accent); }
-.cd .fn { fill: var(--accent-ink); font: 700 11px var(--font-body); text-anchor: middle; dominant-baseline: central; }
-.cd .mk { fill: var(--muted); font: 600 12px var(--font-body); text-anchor: middle; }
-.cd .base { fill: var(--muted); font: 600 11px var(--font-body); }
-.cd .nm { fill: var(--fg); font: 700 18px var(--font-display); text-anchor: middle; }
+.cd .s { stroke: var(--fg2); stroke-width: 1.2; }
+.cd .f { stroke: var(--line2); stroke-width: 1.4; }
+.cd .nut { fill: var(--fg); }
+.cd .dot { fill: var(--fg); }
+.cd .fn { fill: var(--bg); font: 600 11px var(--font); text-anchor: middle; dominant-baseline: central; }
+.cd .mk { fill: var(--muted); font: 500 12px var(--font); text-anchor: middle; }
+.cd .base { fill: var(--muted); font: 400 11px var(--mono); }
+.cd .nm { fill: var(--fg); font: 500 18px var(--font); text-anchor: middle; }
 .target { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-.target .cd { width: 210px; }
-.target .cd.next { width: 120px; opacity: .6; }
-.status { font: 700 26px var(--font-display); min-height: 34px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 40px; cursor: pointer; font-weight: 600; }
-.chips input { accent-color: var(--accent); width: 18px; height: 18px; }
-.flash { animation: flash .5s; }
-@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
-.timer { font: 700 40px var(--font-display); font-variant-numeric: tabular-nums; }
+.target .cd { width: 200px; }
+.target .cd.next { width: 112px; opacity: .55; }
+.status { font: 500 24px var(--font); min-height: 32px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line2); border-radius: 10px; padding: 6px 12px; min-height: 40px; cursor: pointer; font-weight: 500; transition: background-color 150ms var(--ease); }
+.chips label:hover { background: var(--raised); }
+.chips label:has(input:checked) { background: var(--raised); border-color: var(--fg2); }
+.chips input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.flash { animation: flash .4s var(--ease); }
+@keyframes flash { from { background: var(--raised); } to { background: transparent; } }
+.timer { font: 500 40px var(--mono); font-variant-numeric: tabular-nums; }
 
-/* fretboard */
-.fb { width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.fb .wood { fill: var(--wood); }
-.fb .fret { stroke: var(--fret); stroke-width: 3; }
-.fb .nutl { stroke: var(--nut); stroke-width: 7; }
-.fb .str { stroke: var(--str); }
-.fb .inlay { fill: var(--fret); opacity: .55; }
-.fb .fnum { fill: var(--muted); font: 600 13px var(--font-body); text-anchor: middle; }
-.fb .slab { fill: var(--muted); font: 700 14px var(--font-display); text-anchor: middle; dominant-baseline: central; }
+/* fretboard: rosewood, pearl, nickel */
+.fbwrap { background: var(--raised); border-radius: 16px; padding: 12px 12px 4px; }
+.fb { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.fb .fret { stroke: #cfc9c0; stroke-width: 3; }
+.fb .fretsh { stroke: rgba(0,0,0,.35); stroke-width: 1.5; }
+.fb .nutl { fill: #ece4d3; }
+.fb .inlay { fill: #efe9df; opacity: .85; }
+.fb .fnum { fill: var(--muted); font: 400 12px var(--mono); text-anchor: middle; }
+.fb .slab { fill: var(--fg2); font: 500 14px var(--font); text-anchor: middle; dominant-baseline: central; }
 .fb .cell { fill: transparent; cursor: pointer; }
-.fb .d circle { fill: var(--accent); }
-.fb .d text { fill: var(--accent-ink); font: 700 12px var(--font-body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.fb .d.ghost circle { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
-.fb .d.ghost text { fill: var(--muted); font-weight: 600; }
-.fb .d.heard circle { fill: var(--hint); }
-.fb .d.heard text { fill: var(--hint-ink); }
-.fb .d.good circle { fill: var(--good); }
-.fb .d.good text { fill: #fff; }
-.fb .d.ask circle { fill: var(--hint); stroke: var(--fg); stroke-width: 2; }
-.fb .d.ask text { fill: var(--hint-ink); }
+.fb .d circle { fill: #f7f3ec; }
+.fb .d text { fill: #2a1d14; font: 600 12px var(--font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fb .d.ghost circle { fill: rgba(247,243,236,.14); stroke: rgba(247,243,236,.22); stroke-width: 1; }
+.fb .d.ghost text { fill: rgba(247,243,236,.8); font-weight: 500; }
+.fb .d.heard circle { fill: var(--accent); }
+.fb .d.heard text { fill: var(--accent-ink); }
+.fb .d.good circle { fill: #4cc38a; }
+.fb .d.good text { fill: #062814; }
+.fb .d.ask circle { fill: var(--accent); stroke: #f7f3ec; stroke-width: 2.5; }
+.fb .d.ask text { fill: var(--accent-ink); }
 .fb .d { pointer-events: none; }
-.nbtns { display: flex; flex-wrap: wrap; gap: 6px; }
-.nbtns button { min-width: 58px; }
-.prompt { font: 700 30px var(--font-display); }
-.prompt em { font-style: normal; color: var(--hint); }
+.nbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.nbtns button { min-width: 56px; }
+.prompt { font: 500 22px/1.3 var(--font); min-height: 29px; }
+.prompt em { font-style: normal; color: var(--accent-text); }
 
-/* songs */
-.hwwrap { position: relative; border-radius: 14px; overflow: hidden; background: var(--stage); }
+/* songs: the lane is dark wood in both themes */
+.hwwrap { position: relative; border-radius: 16px; overflow: hidden; background: #1d1713; }
 #hw { display: block; width: 100%; height: 280px; }
-.hwmsg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; font: 600 18px var(--font-display); color: var(--fg); background: color-mix(in srgb, var(--stage) 80%, transparent); }
+.hwmsg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font: 500 18px var(--font); color: #efe9de; background: rgba(29, 23, 19, 0.82); }
 .hwmsg[hidden] { display: none; }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--muted); }
-.stats b { color: var(--fg); font-variant-numeric: tabular-nums; }
-.under { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; min-height: 60px; }
-.under .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: center; }
-.yours { display: grid; gap: 8px; }
-.ylist { display: grid; gap: 6px; }
-.ylist div { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
-details.add summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; color: var(--fg2); }
+.stats b { color: var(--fg); font: 500 14px var(--mono); font-variant-numeric: tabular-nums; }
+.under { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; min-height: 48px; }
+.under .lbl { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; }
+.yours { display: grid; gap: 12px; padding-top: 8px; }
+.ylist { display: grid; gap: 8px; }
+.ylist div { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid var(--line2); border-radius: 10px; padding: 4px 4px 4px 12px; }
+details.add { border-top: 1px solid var(--line); padding-top: 12px; }
+details.add summary { cursor: pointer; font-weight: 500; padding: 4px 0; width: max-content; }
+code { font: 13px var(--mono); background: var(--raised); padding: 1px 6px; border-radius: 4px; }
 
 /* rhythm */
-.metro { display: grid; justify-items: center; gap: 14px; padding: 6px 0; }
-.bpm { font: 700 84px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.bpm small { font-size: 20px; color: var(--muted); margin-left: 6px; }
+.metro { display: grid; justify-items: center; gap: 20px; padding: 12px 0 4px; }
+.bpm { font: 500 88px/1 var(--font); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bpm small { font: 400 14px var(--font); color: var(--muted); margin-left: 8px; letter-spacing: 0; }
 .beats { display: flex; gap: 12px; }
-.beats i { width: 26px; height: 26px; border-radius: 50%; background: var(--line); transition: background .05s, transform .05s; }
-.beats i.first { box-shadow: 0 0 0 3px var(--hint) inset; }
-.beats i.on { background: var(--hint); transform: scale(1.15); }
-.pattern { display: flex; gap: 6px; }
-.pattern span { width: 44px; height: 54px; border-radius: 10px; display: grid; place-items: center; font: 700 22px var(--font-display); background: var(--accent-soft); color: var(--muted); }
-.pattern span.on { background: var(--accent); color: var(--accent-ink); }
-.pattern span.rest { opacity: .45; }
-.pattern span small { font-size: 11px; font-weight: 600; display: block; text-align: center; }
-@media (max-width: 640px) { .big { font-size: 48px; } .tnote { font-size: 72px; } .bpm { font-size: 64px; } #hw { height: 230px; } }
+.beats i { width: 20px; height: 20px; border-radius: 50%; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line2); transition: background-color 60ms linear; }
+.beats i.first { box-shadow: inset 0 0 0 2px var(--fg2); }
+.beats i.on { background: var(--accent); box-shadow: none; }
+.pattern { display: flex; gap: 4px; background: var(--raised); padding: 4px; border-radius: 12px; }
+.pattern span { width: 44px; height: 56px; border-radius: 8px; display: grid; place-items: center; align-content: center; gap: 2px; font: 500 20px var(--font); color: var(--fg); }
+.pattern span.on { background: var(--fg); color: var(--bg); }
+.pattern span.rest { color: var(--muted); }
+.pattern span small { font: 400 11px var(--mono); color: inherit; opacity: .7; display: block; text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 640px) {
+  .panel { padding: 16px; }
+  .big { font-size: 40px; } .tnote { font-size: 72px; min-height: 72px; } .bpm { font-size: 64px; } #hw { height: 232px; }
+  .tabs { width: 100%; }
+  .pattern span { width: 34px; }
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <h1><span class="pick" aria-hidden="true"></span>Keystroke</h1>
+    <h1><svg class="pick" viewBox="0 0 24 26" aria-hidden="true"><path d="M2 5C2-1 22-1 22 5c0 7-6 15-10 20C8 20 2 12 2 5z"/></svg>Keystroke</h1>
     <p class="sub">Learn guitar by playing it. Keystroke listens to your guitar through the microphone.</p>
   </header>
 
@@ -239,8 +268,7 @@ code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: var(--ac
       <div class="tuner">
         <div class="tnote" id="tNote">–<small id="tOct"></small></div>
         <div class="gauge" aria-hidden="true">
-          <div class="scale"></div><div class="mid"></div><div class="needle" id="needle"></div>
-          <span class="lab" style="left:0%">flat</span><span class="lab" style="left:50%">in tune</span><span class="lab" style="left:100%">sharp</span>
+          <div class="zone"></div><div class="ruler" id="ruler"></div><div class="needle" id="needle"><svg viewBox="0 0 24 26"><path d="M2 5C2-1 22-1 22 5c0 7-6 15-10 20C8 20 2 12 2 5z"/></svg></div>
         </div>
         <div class="tcents" id="tCents">Turn on the microphone, then play one string at a time.</div>
         <div class="strings" id="tStrings"></div>
@@ -301,8 +329,8 @@ code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: var(--ac
         <label class="inl" id="ntStrWrap" hidden>String <select id="ntStr"></select></label>
         <label class="inl" id="ntNatWrap" hidden><input type="checkbox" id="ntNat" checked> Skip sharps</label>
       </div>
-      <div class="prompt" id="ntPrompt">Tap the fretboard to hear a note. Play a note and it lights up everywhere it lives.</div>
-      <svg class="fb" id="fb" viewBox="0 0 1000 222" role="img" aria-label="Guitar fretboard"></svg>
+      <div class="prompt" id="ntPrompt">Tap a fret to hear it, or play a note to see everywhere it lives</div>
+      <div class="fbwrap"><svg class="fb" id="fb" viewBox="0 0 1000 222" role="img" aria-label="Guitar fretboard"></svg></div>
       <div class="nbtns" id="ntBtns" hidden></div>
       <div class="row" id="ntScoreRow" hidden><span class="stats"><span>Right <b id="ntRight">0</b></span><span>Tries <b id="ntTries">0</b></span><span>Streak <b id="ntStreak">0</b></span></span><button class="btn ghost" id="ntSkip">Skip</button></div>
     </section>
@@ -545,7 +573,7 @@ function stopMic() {
   MIC.on = false;
   if (MIC.stream) MIC.stream.getTracks().forEach((t) => t.stop());
   MIC.stream = null; $('#micBtn').textContent = 'Use my guitar'; $('#heard').textContent = '–'; $('#meter').style.width = '0';
-  micStat('Microphone off.');
+  micStat('Microphone off');
   P.note = null;
 }
 $('#micBtn').addEventListener('click', () => (MIC.on ? stopMic() : startMic()));
@@ -649,7 +677,7 @@ function micTick() {
   const db = 20 * Math.log10(rms + 1e-9);
   $('#meter').style.width = clamp((db + 65) * 2, 0, 100) + '%';
   if (performance.now() < MIC.calUntil) { MIC.noise = Math.max(MIC.noise, rms); return; }
-  if (MIC.calUntil) { MIC.calUntil = 0; micStat('Ready. Play your guitar.'); }
+  if (MIC.calUntil) { MIC.calUntil = 0; micStat('Ready, play a string'); }
   const g = gate(), h = P.hist;
   h.push(rms); if (h.length > 10) h.shift();
   if (h.length >= 8 && t > quietUntil) {
@@ -718,7 +746,15 @@ function onTuningChange() {
 
 /* ---------- TUNER ---------- */
 const TN = { cents: 0, done: new Set(), inSince: 0 };
+function buildRuler() {
+  const r = $('#ruler'); if (!r || r.dataset.built) return;
+  let h = '';
+  for (let c = -50; c <= 50; c += 5) h += `<i class="${c === 0 ? 'mid' : (c % 25 === 0 ? 'maj' : '')}" style="left:${50 + c}%"></i>`;
+  [-50, -25, 0, 25, 50].forEach((c) => (h += `<span class="lab" style="left:${50 + c}%;top:42px">${c > 0 ? '+' + c : c}</span>`));
+  r.innerHTML = h; r.dataset.built = '1';
+}
 function buildTuner() {
+  buildRuler();
   const box = $('#tStrings'); box.innerHTML = '';
   T().forEach((m, i) => {
     const b = document.createElement('button');
@@ -749,14 +785,14 @@ function tunerTick() {
   needle.style.left = clamp(50 + c, 0, 100) + '%';
   needle.classList.toggle('intune', inTune); noteEl.classList.toggle('intune', inTune);
   let msg;
-  if (inTune) msg = 'In tune' + (label ? ' · ' + label : '') + ' ✓';
+  if (inTune) msg = 'In tune' + (label ? ' · ' + label : '');
   else if (c < 0) msg = (c < -50 ? 'Much too low. ' : 'A little low. ') + 'Tighten (tune up)' + (label ? ' · ' + label : '');
   else msg = (c > 50 ? 'Much too high. ' : 'A little high. ') + 'Loosen (tune down)' + (label ? ' · ' + label : '');
-  cEl.textContent = msg + '  (' + (c > 0 ? '+' : '') + Math.round(c) + ' cents)';
+  cEl.innerHTML = msg + '<span class="c">' + (c > 0 ? '+' : '') + Math.round(c) + ' cents</span>';
   $$('.sbtn').forEach((b, i) => b.classList.toggle('on', i === si));
   if (inTune && si >= 0) {
     if (!TN.inSince) TN.inSince = now();
-    if (now() - TN.inSince > 0.5 && !TN.done.has(si)) { TN.done.add(si); $$('.sbtn')[si].classList.add('done'); if (TN.done.size === 6) $('#tTip').textContent = 'All six strings are in tune. Nice!'; }
+    if (now() - TN.inSince > 0.5 && !TN.done.has(si)) { TN.done.add(si); $$('.sbtn')[si].classList.add('done'); if (TN.done.size === 6) $('#tTip').textContent = 'All six strings are in tune'; }
   } else TN.inSince = 0;
 }
 
@@ -815,7 +851,7 @@ function showPrac() {
   $('#pracNext').innerHTML = '<div class="under"><div><div class="lbl">Next</div>' + chordSVG(CH[PR.next], 'next') + '</div></div>';
 }
 function startPractice() {
-  if (!MIC.on) { $('#pracStat').textContent = 'Turn on the microphone first (the orange button at the top).'; return; }
+  if (!MIC.on) { $('#pracStat').textContent = 'Turn on the microphone first, with Use my guitar at the top'; return; }
   PR.on = true; PR.n = 0; PR.total = 0; PR.cur = pickChord(); PR.next = pickChord(PR.cur); PR.since = now(); PR.lastHit = now(); PR.okN = 0;
   $('#pracGo').textContent = 'Stop'; $('#pracN').textContent = '0'; $('#pracAvg').textContent = '–';
   $('#pracStat').textContent = 'Strum ' + PR.cur; $('#pracStat').className = 'status';
@@ -868,8 +904,8 @@ function stopChanges(finished) {
   CC.on = false; $('#ccGo').textContent = 'Start the minute';
   if (finished) {
     const k = ccKey(), old = S.cc[k];
-    let msg = 'Time! ' + CC.n + ' changes.';
-    if (old == null || CC.n > old) { S.cc[k] = CC.n; save(); if (old != null) msg += ' New best!'; }
+    let msg = 'Time is up: ' + CC.n + ' changes';
+    if (old == null || CC.n > old) { S.cc[k] = CC.n; save(); if (old != null) msg += ', a new best'; }
     $('#ccStat').textContent = msg; $('#ccStat').className = 'status ok';
     showCC();
   }
@@ -897,17 +933,24 @@ const fcx = (f) => (f === 0 ? FB.nut - 28 : (fx(f - 1) + fx(f)) / 2);
 const sy = (i) => FB.top + (5 - i) * FB.gap;
 let NT = { mode: 'explore', dots: [], ask: null, right: 0, tries: 0, streak: 0, lastHit: 0, okN: 0, tapped: null };
 function renderFB() {
-  const svg = $('#fb');
-  let s = `<rect class="wood" x="${FB.nut}" y="${FB.top - 14}" width="${FB.end - FB.nut}" height="${FB.gap * 5 + 28}" rx="4"/>`;
+  const svg = $('#fb'), y0 = FB.top - 14, hgt = FB.gap * 5 + 28;
+  let s = `<defs><linearGradient id="rw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3726"/><stop offset=".5" stop-color="#4a2c1e"/><stop offset="1" stop-color="#3a2217"/></linearGradient>
+    <linearGradient id="nk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ec"/><stop offset="1" stop-color="#bdb6aa"/></linearGradient></defs>`;
+  s += `<rect x="26" y="${y0}" width="${FB.nut - 26}" height="${hgt}" rx="6" fill="#2a201a"/>`;
+  s += `<rect x="${FB.nut}" y="${y0}" width="${FB.end - FB.nut}" height="${hgt}" rx="3" fill="url(#rw)"/>`;
   [3, 5, 7, 9].forEach((f) => (s += `<circle class="inlay" cx="${fcx(f)}" cy="${FB.top + FB.gap * 2.5}" r="7"/>`));
   s += `<circle class="inlay" cx="${fcx(12)}" cy="${FB.top + FB.gap * 1.5}" r="7"/><circle class="inlay" cx="${fcx(12)}" cy="${FB.top + FB.gap * 3.5}" r="7"/>`;
-  for (let f = 1; f <= FB.frets; f++) s += `<line class="fret" x1="${fx(f)}" x2="${fx(f)}" y1="${FB.top - 14}" y2="${FB.top + FB.gap * 5 + 14}"/>`;
-  s += `<line class="nutl" x1="${FB.nut}" x2="${FB.nut}" y1="${FB.top - 14}" y2="${FB.top + FB.gap * 5 + 14}"/>`;
-  for (let i = 0; i < 6; i++) s += `<line class="str" x1="${FB.nut - 40}" x2="${FB.end}" y1="${sy(i)}" y2="${sy(i)}" stroke-width="${1 + (5 - i) * 0.45}"/>`;
-  for (let i = 0; i < 6; i++) s += `<text class="slab" x="14" y="${sy(i)}">${strName(i)}</text>`;
+  for (let f = 1; f <= FB.frets; f++) s += `<line class="fretsh" x1="${fx(f) + 2}" x2="${fx(f) + 2}" y1="${y0}" y2="${y0 + hgt}"/><line x1="${fx(f)}" x2="${fx(f)}" y1="${y0}" y2="${y0 + hgt}" stroke="url(#nk)" stroke-width="3.5"/>`;
+  s += `<rect class="nutl" x="${FB.nut - 6}" y="${y0 - 2}" width="8" height="${hgt + 4}" rx="2"/>`;
+  for (let i = 0; i < 6; i++) {
+    const wound = i < 3 || (i === 3 && T()[3] < 52), w = 1 + (5 - i) * 0.42;
+    s += `<line x1="${FB.nut - 40}" x2="${FB.end}" y1="${sy(i) + 1.2}" y2="${sy(i) + 1.2}" stroke="rgba(0,0,0,.35)" stroke-width="${w}"/>`;
+    s += `<line x1="${FB.nut - 40}" x2="${FB.end}" y1="${sy(i)}" y2="${sy(i)}" stroke="${wound ? '#cdb994' : '#e9e5de'}" stroke-width="${w}"/>`;
+  }
+  for (let i = 0; i < 6; i++) s += `<text class="slab" x="12" y="${sy(i)}">${strName(i)}</text>`;
   for (let f = 0; f <= FB.frets; f++) s += `<text class="fnum" x="${fcx(f)}" y="${FB.top + FB.gap * 5 + 34}">${f === 0 ? 'open' : f}</text>`;
   for (let i = 0; i < 6; i++) for (let f = 0; f <= FB.frets; f++) {
-    const x0 = f === 0 ? 26 : fx(f - 1), x1 = f === 0 ? FB.nut : fx(f);
+    const x0 = f === 0 ? 24 : fx(f - 1), x1 = f === 0 ? FB.nut : fx(f);
     s += `<rect class="cell" data-s="${i}" data-f="${f}" x="${x0}" y="${sy(i) - FB.gap / 2}" width="${x1 - x0}" height="${FB.gap}"/>`;
   }
   s += '<g id="fbDots"></g>';
@@ -937,7 +980,7 @@ function setNtMode(m) {
   $('#ntStrWrap').hidden = m === 'explore'; $('#ntNatWrap').hidden = m === 'explore';
   $('#ntBtns').hidden = m !== 'name'; $('#ntScoreRow').hidden = m === 'explore';
   NT.right = 0; NT.tries = 0; NT.streak = 0; updNtScore(); NT.tapped = null;
-  if (m === 'explore') { $('#ntPrompt').textContent = 'Tap the fretboard to hear a note. Play a note and it lights up everywhere it lives.'; exploreDots(); drawDots(); }
+  if (m === 'explore') { $('#ntPrompt').textContent = 'Tap a fret to hear it, or play a note to see everywhere it lives'; exploreDots(); drawDots(); }
   else newAsk();
 }
 $('#ntMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setNtMode(b.dataset.m); });
@@ -1164,7 +1207,7 @@ function startGame() {
   if (GM.done) resetGame();
   ac();
   GM.demo = false;
-  if (!MIC.on) setMsg(GM.mode === 'wait' ? 'Turn on the microphone (the orange button at the top) so Keystroke can hear you. Or use Keep time to play along without it.' : '');
+  if (!MIC.on) setMsg(GM.mode === 'wait' ? 'Turn on the microphone with Use my guitar at the top so Keystroke can hear you. Or choose Keep time to play along without it' : '');
   if (!MIC.on && GM.mode === 'wait') return;
   GM.playing = true; GM.lastT = now(); GM.lastHit = now() - 0.2;
   $('#sgPlay').textContent = 'Pause';
@@ -1198,8 +1241,8 @@ function finishGame() {
   const judged = GM.mode === 'wait' ? GM.hits + GM.wrong : GM.hits + GM.misses;
   const pct = judged ? Math.round(100 * GM.hits / judged) : 0;
   const k = bestKey(), old = S.best[k];
-  let msg = 'Finished! ' + pct + '%';
-  if (old == null || pct > old) { S.best[k] = pct; save(); if (old != null) msg += ' · new best!'; }
+  let msg = 'Finished with ' + pct + '%';
+  if (old == null || pct > old) { S.best[k] = pct; save(); if (old != null) msg += ' · a new best'; }
   updStats(); setMsg(msg);
 }
 function gameTick(dt) {
@@ -1266,73 +1309,73 @@ function sizeHW() {
 window.addEventListener('resize', () => { if (TAB === 'songs') { sizeHW(); drawHW(); } });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawHW());
 function rr(x, y, w, h, r) { hctx.beginPath(); hctx.moveTo(x + r, y); hctx.arcTo(x + w, y, x + w, y + h, r); hctx.arcTo(x + w, y + h, x, y + h, r); hctx.arcTo(x, y + h, x, y, r); hctx.arcTo(x, y, x + w, y, r); hctx.closePath(); }
+const STG = { bg: '#1d1713', grid: 'rgba(239,233,222,0.06)', bar: 'rgba(239,233,222,0.16)', str: 'rgba(230,224,214,0.42)', text: '#efe9de', muted: '#a39a8d', ink: '#1a1410' };
+const SCOL = ['#e8696d', '#b18be6', '#5aa3e6', '#e7b84b', '#4fc2a6', '#f28a4c']; /* 6th string to 1st */
+const PICK_PATH = new Path2D('M2 5C2-1 22-1 22 5c0 7-6 15-10 20C8 20 2 12 2 5z');
 function drawHW() {
   if (TAB !== 'songs' || !GM.song) return;
   if (!HW.w) sizeHW();
   readColors();
-  const c = hctx, W = HW.w, H = HW.h, x0 = Math.max(70, W * 0.16), ppb = (W - x0) / 7.5, top = 18, laneH = (H - 36) / 6;
+  const c = hctx, W = HW.w, H = HW.h, x0 = Math.max(72, W * 0.16), ppb = (W - x0) / 7.5, top = 24, laneH = (H - 40) / 6;
   const xOf = (t) => x0 + (t - GM.pos) * ppb, yOf = (s) => top + (5 - s) * laneH + laneH / 2;
+  const F = (w, z) => w + ' ' + z + 'px "Instrument Sans", system-ui, sans-serif';
   c.clearRect(0, 0, W, H);
-  c.fillStyle = COL['--stage']; c.fillRect(0, 0, W, H);
+  c.fillStyle = STG.bg; c.fillRect(0, 0, W, H);
   const bar = GM.song.bar;
   for (let b = Math.floor(GM.pos) - 2; b < GM.pos + 9; b++) {
     if (b < 0) continue;
-    const x = xOf(b); c.strokeStyle = COL['--lane']; c.globalAlpha = b % bar === 0 ? 0.9 : 0.35; c.lineWidth = b % bar === 0 ? 2 : 1;
-    c.beginPath(); c.moveTo(x, top - 6); c.lineTo(x, H - 12); c.stroke();
+    const x = Math.round(xOf(b)) + 0.5; c.strokeStyle = b % bar === 0 ? STG.bar : STG.grid; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x, top - 8); c.lineTo(x, H - 12); c.stroke();
   }
-  c.globalAlpha = 1;
   const tab = GM.song.kind !== 'chords';
   if (tab) for (let s = 0; s < 6; s++) {
-    c.strokeStyle = COL['--lane']; c.lineWidth = 1 + (5 - s) * 0.4;
+    c.strokeStyle = STG.str; c.lineWidth = 0.8 + (5 - s) * 0.35;
     c.beginPath(); c.moveTo(0, yOf(s)); c.lineTo(W, yOf(s)); c.stroke();
   }
   const g0 = curGroup();
-  if (GM.song.kind === 'chords') {
+  if (!tab) {
     for (const g of GM.groups) {
       const xa = xOf(g.t), xb = xOf(g.t + g.d);
       if (xb < 0 || xa > W) continue;
       const e = g.ev[0], cur = g === g0 && !GM.demo;
-      rr(xa + 2, top + 2, xb - xa - 4, laneH * 6 - 4, 12);
-      c.fillStyle = e.hit ? COL['--good'] : (e.miss ? COL['--bad'] : (cur ? COL['--hint'] : COL['--accent']));
-      c.globalAlpha = e.hit || e.miss ? 0.35 : (cur ? 0.95 : 0.75); c.fill(); c.globalAlpha = 1;
-      c.fillStyle = cur ? COL['--hint-ink'] : COL['--accent-ink']; c.font = '700 30px "Space Grotesk", system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillText(e.c, Math.min(Math.max(xa + 14, x0 + 12), xb - 60), top + laneH * 3);
-      c.font = '600 14px Inter, system-ui, sans-serif';
-      for (let b = 0; b < g.d; b++) c.fillText('↓', xa + 14 + b * ppb, top + laneH * 5);
+      rr(xa + 2, top, xb - xa - 4, laneH * 6, 12);
+      c.fillStyle = e.hit ? 'rgba(76,195,138,0.22)' : (e.miss ? 'rgba(229,72,77,0.2)' : (cur ? COL['--accent'] : 'rgba(239,233,222,0.08)'));
+      c.fill();
+      if (!cur) { c.strokeStyle = 'rgba(239,233,222,0.1)'; c.lineWidth = 1; c.stroke(); }
+      c.fillStyle = cur ? STG.ink : STG.text; c.font = F(500, 30); c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(e.c, Math.min(Math.max(xa + 16, x0 + 16), xb - 64), top + laneH * 3);
+      c.font = F(500, 14); c.fillStyle = cur ? 'rgba(26,20,16,0.6)' : STG.muted;
+      for (let b = 0; b < g.d; b++) c.fillText('↓', xa + 16 + b * ppb, top + laneH * 5.2);
     }
   } else {
     for (const g of GM.groups) {
       for (const e of g.ev) {
-        const xa = xOf(e.t), w = Math.max(30, e.d * ppb - 6);
+        const xa = xOf(e.t), w = Math.max(32, e.d * ppb - 6);
         if (xa + w < 0 || xa > W) continue;
-        const y = yOf(e.s), cur = g === g0 && !GM.demo;
-        rr(xa - 15, y - laneH * 0.4, w, laneH * 0.8, 9);
-        c.fillStyle = e.hit ? COL['--good'] : (e.miss ? COL['--bad'] : COL['--s' + (6 - e.s)]);
-        c.globalAlpha = e.hit || e.miss ? 0.35 : 1; c.fill(); c.globalAlpha = 1;
-        if (cur) { c.lineWidth = 3; c.strokeStyle = COL['--fg']; c.stroke(); }
-        c.fillStyle = '#ffffff'; c.font = '700 ' + Math.min(18, laneH * 0.62) + 'px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(String(e.f), xa, y + 1);
+        const y = yOf(e.s), cur = g === g0 && !GM.demo, h = Math.min(32, laneH * 0.8);
+        rr(xa - 16, y - h / 2, w, h, 8);
+        c.globalAlpha = e.hit ? 0.28 : (e.miss ? 0.22 : 1);
+        c.fillStyle = e.miss ? '#e5484d' : SCOL[e.s]; c.fill(); c.globalAlpha = 1;
+        if (cur) { c.lineWidth = 2; c.strokeStyle = '#ffffff'; c.stroke(); }
+        c.fillStyle = STG.ink; c.font = F(600, Math.min(17, h * 0.58)); c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.globalAlpha = e.hit ? 0.5 : 1; c.fillText(String(e.f), xa, y + 1); c.globalAlpha = 1;
       }
     }
+    c.fillStyle = STG.bg; c.fillRect(0, 0, 36, H);
+    for (let s = 0; s < 6; s++) { c.fillStyle = SCOL[s]; c.font = F(500, 14); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(strName(s), 18, yOf(s)); }
   }
-  if (tab) {
-    c.fillStyle = COL['--stage']; c.fillRect(0, 0, 34, H);
-    for (let s = 0; s < 6; s++) {
-      c.fillStyle = COL['--s' + (6 - s)]; c.font = '700 15px "Space Grotesk", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(strName(s), 17, yOf(s));
-    }
-  }
-  /* the line where you play */
+  /* the line where you play, with the pick on top */
   const bad = GM.flashBad && now() - GM.flashBad < 0.3;
-  c.strokeStyle = bad ? COL['--bad'] : COL['--hint']; c.lineWidth = 4;
-  c.beginPath(); c.moveTo(x0, 6); c.lineTo(x0, H - 6); c.stroke();
+  c.strokeStyle = bad ? '#e5484d' : COL['--accent']; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x0, top - 2); c.lineTo(x0, H - 8); c.stroke();
+  c.save(); c.translate(x0 - 9, 2); c.scale(0.75, 0.75); c.fillStyle = bad ? '#e5484d' : COL['--accent']; c.fill(PICK_PATH); c.restore();
   if (GM.pos < 0 && GM.playing && GM.mode === 'time') {
-    c.fillStyle = COL['--fg']; c.font = '700 54px "Space Grotesk", system-ui, sans-serif'; c.textAlign = 'center';
+    c.fillStyle = STG.text; c.font = F(500, 56); c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(String(Math.ceil(-GM.pos)), W / 2, H / 2);
   }
-  if (MIC.on && P.note !== null && GM.song.kind === 'notes') {
-    c.fillStyle = COL['--muted']; c.font = '600 13px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'top';
-    c.fillText('Hearing ' + midiName(P.note), W - 10, 4);
+  if (MIC.on && P.note !== null && tab) {
+    c.fillStyle = STG.muted; c.font = '400 12px "IBM Plex Mono", ui-monospace, monospace'; c.textAlign = 'right'; c.textBaseline = 'top';
+    c.fillText('hearing ' + midiName(P.note), W - 12, 6);
   }
 }
 
