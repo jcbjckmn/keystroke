@@ -135,6 +135,22 @@ textarea { width: 100%; min-height: 128px; font: 14px/1.45 var(--mono); }
 .sbtn.done span { color: var(--good); }
 .sbtn.done span::after { content: ' ✓'; }
 
+.turnrow { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: center; }
+.hs { width: 168px; height: auto; display: block; }
+.hs .body { fill: var(--raised); stroke: var(--line2); stroke-width: 1; }
+.hs .str { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.hs .post { fill: var(--surface); stroke: var(--fg2); stroke-width: 1.2; }
+.hs .knob { fill: var(--surface); stroke: var(--fg2); stroke-width: 1.2; }
+.hs .on .knob, .hs .on .post { fill: var(--accent); stroke: var(--accent); }
+.hs .done .knob { fill: var(--good); stroke: var(--good); }
+.hs .lab { fill: var(--fg2); font: 500 11px var(--font); text-anchor: middle; dominant-baseline: central; }
+.hs .on .lab { fill: var(--fg); font-weight: 600; }
+.hs .arrow { fill: var(--accent-text); font: 500 22px var(--font); text-anchor: middle; dominant-baseline: central; }
+.turn { display: grid; gap: 2px; max-width: 360px; }
+.turn b { font: 500 20px var(--font); }
+.turn b.ok { color: var(--good); }
+.turn span { font-size: 14px; color: var(--fg2); }
+
 /* chords */
 .cgrid { display: flex; flex-wrap: wrap; gap: 8px; }
 .cbtn { border: 1px solid var(--line2); background: var(--surface); border-radius: 10px; min-width: 56px; min-height: 44px; padding: 8px 12px; font: 500 15px var(--font); cursor: pointer; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
@@ -248,6 +264,7 @@ code { font: 13px var(--mono); background: var(--raised); padding: 1px 6px; bord
     <details class="mset"><summary>Settings</summary>
       <div class="grid">
         <label class="inl">Tuning <select id="tuning"></select></label>
+        <label class="inl">Tuning pegs <select id="pegs"><option value="33">3 on each side</option><option value="6">6 in a line</option></select></label>
         <label class="inl">Mic sensitivity <input type="range" id="sens" min="1" max="10" step="1" value="5"><output id="sensOut">5</output></label>
         <label class="inl">Look <select id="theme"><option value="">Match iPad</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       </div>
@@ -271,8 +288,10 @@ code { font: 13px var(--mono); background: var(--raised); padding: 1px 6px; bord
           <div class="zone"></div><div class="ruler" id="ruler"></div><div class="needle" id="needle"><svg viewBox="0 0 24 26"><path d="M2 5C2-1 22-1 22 5c0 7-6 15-10 20C8 20 2 12 2 5z"/></svg></div>
         </div>
         <div class="tcents" id="tCents">Turn on the microphone, then play one string at a time.</div>
+        <div class="turnrow"><svg class="hs" id="hs" viewBox="-40 0 240 220" role="img" aria-label="Headstock showing which peg to turn"></svg>
+          <div class="turn" id="tTurn"><b>Which way to turn</b><span>Looking straight at the end of a tuning knob, counterclockwise ↺ tightens the string (higher) and clockwise ↻ loosens it (lower) on most guitars.</span></div></div>
         <div class="strings" id="tStrings"></div>
-        <p class="sub" id="tTip">Tap a string button to hear how it should sound.</p>
+        <p class="sub" id="tTip">Tap a string button to hear how it should sound. Some guitars are strung the other way: if the needle moves the wrong way, turn the other way.</p>
       </div>
     </section>
 
@@ -407,6 +426,7 @@ const STORE_KEY = 'keystroke';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { S = {}; }
 S.best = S.best || {}; S.cc = S.cc || {}; S.songs = S.songs || []; S.prac = S.prac || ['Em', 'Am', 'C', 'G', 'D'];
+let PEGS = S.pegs === '6' ? '6' : '33';
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- tunings: index 0 = 6th string (thickest) ---------- */
@@ -734,6 +754,9 @@ sens.value = S.sens || 5;
 const applySens = () => { MIC.gateDb = -38 - Number(sens.value) * 3; $('#sensOut').textContent = sens.value; };
 sens.addEventListener('input', () => { applySens(); S.sens = Number(sens.value); save(); });
 applySens();
+const pegSel = $('#pegs');
+pegSel.value = PEGS;
+pegSel.addEventListener('change', () => { PEGS = pegSel.value; S.pegs = PEGS; save(); TN.turnKey = null; drawHS(-1, ''); });
 const themeSel = $('#theme');
 themeSel.value = S.theme || '';
 const applyTheme = () => { if (themeSel.value) document.documentElement.dataset.theme = themeSel.value; else delete document.documentElement.dataset.theme; };
@@ -753,6 +776,43 @@ function buildRuler() {
   [-50, -25, 0, 25, 50].forEach((c) => (h += `<span class="lab" style="left:${50 + c}%;top:42px">${c > 0 ? '+' + c : c}</span>`));
   r.innerHTML = h; r.dataset.built = '1';
 }
+/* headstock seen from the front, headstock up, thickest string on the left */
+function drawHS(active, dir) {
+  const svg = $('#hs'); if (!svg) return;
+  const nutY = 206, sx = (i) => 66 + i * 5.6;
+  let pegs, body;
+  if (PEGS === '6') {
+    body = 'M64 214 L36 22 Q44 6 64 10 L116 34 Q128 52 112 70 L104 120 L100 214 Z';
+    pegs = [0, 1, 2, 3, 4, 5].map((i) => ({ i, px: 60 + i * 3, py: 30 + i * 28, kx: 22, side: -1 }));
+  } else {
+    body = 'M56 214 L40 30 Q80 2 120 30 L104 214 Z';
+    const L = { 2: 52, 1: 100, 0: 148 }, R = { 3: 52, 4: 100, 5: 148 };
+    pegs = [0, 1, 2].map((i) => ({ i, px: 60, py: L[i], kx: 22, side: -1 })).concat([3, 4, 5].map((i) => ({ i, px: 100, py: R[i], kx: 138, side: 1 })));
+  }
+  let h = `<path class="body" d="${body}"/>`;
+  pegs.forEach((p) => (h += `<line class="str" x1="${sx(p.i)}" y1="${nutY}" x2="${p.px + (p.side < 0 ? 4 : -4)}" y2="${p.py}"/>`));
+  h += `<rect x="58" y="${nutY - 2}" width="44" height="5" rx="1" fill="var(--fg2)"/>`;
+  pegs.forEach((p) => {
+    const cls = p.i === active ? 'on' : (TN.done.has(p.i) ? 'done' : '');
+    const kx = PEGS === '6' ? p.kx : p.kx;
+    h += `<g class="${cls}"><line x1="${p.px}" y1="${p.py}" x2="${kx}" y2="${p.py}" stroke="var(--fg2)" stroke-width="2"/><rect class="knob" x="${kx - 8}" y="${p.py - 9}" width="16" height="18" rx="5"/><circle class="post" cx="${p.px}" cy="${p.py}" r="5"/>`;
+    if (PEGS === '6') h += `<text class="lab" x="${kx - 14}" y="${p.py}" style="text-anchor:end">${pcName(T()[p.i])}</text></g>`;
+    else h += `<text class="lab" x="${kx}" y="${p.py + 19}">${pcName(T()[p.i])}</text></g>`;
+    if (p.i === active && dir) h += `<text class="arrow" x="${PEGS === '6' ? kx - 34 : kx + p.side * 24}" y="${p.py}">${dir}</text>`;
+  });
+  svg.innerHTML = h;
+}
+function setTurn(si, c, inTune) {
+  const el = $('#tTurn'), key = si + ':' + (inTune ? 0 : c < 0 ? -1 : 1);
+  if (TN.turnKey === key) return;
+  TN.turnKey = key;
+  const name = si >= 0 ? `string ${6 - si} (${pcName(T()[si])})` : 'this string';
+  if (inTune) { el.innerHTML = `<b class="ok">Leave ${name} where it is</b><span>It's in tune.</span>`; drawHS(si, ''); return; }
+  const nm = name.charAt(0).toUpperCase() + name.slice(1);
+  if (c < 0) el.innerHTML = `<b>Turn ↺ counterclockwise to tighten</b><span>${nm} is too low. Look straight at the end of the tuning knob, turn slowly, and stop when the needle reaches the middle.</span>`;
+  else el.innerHTML = `<b>Turn ↻ clockwise to loosen</b><span>${nm} is too high. Look straight at the end of the tuning knob. Go a little below the note, then tighten back up to it, so it stays in tune.</span>`;
+  drawHS(si, c < 0 ? '↺' : '↻');
+}
 function buildTuner() {
   buildRuler();
   const box = $('#tStrings'); box.innerHTML = '';
@@ -763,7 +823,8 @@ function buildTuner() {
     b.addEventListener('click', () => { pluck(m, 0, 0.7); });
     box.appendChild(b);
   });
-  TN.done = new Set();
+  TN.done = new Set(); TN.turnKey = null;
+  drawHS(-1, '');
 }
 function tunerTick() {
   const noteEl = $('#tNote'), needle = $('#needle'), cEl = $('#tCents');
@@ -786,10 +847,11 @@ function tunerTick() {
   needle.classList.toggle('intune', inTune); noteEl.classList.toggle('intune', inTune);
   let msg;
   if (inTune) msg = 'In tune' + (label ? ' · ' + label : '');
-  else if (c < 0) msg = (c < -50 ? 'Much too low. ' : 'A little low. ') + 'Tighten (tune up)' + (label ? ' · ' + label : '');
-  else msg = (c > 50 ? 'Much too high. ' : 'A little high. ') + 'Loosen (tune down)' + (label ? ' · ' + label : '');
+  else if (c < 0) msg = (c < -50 ? 'Much too low' : 'A little low') + (label ? ' · ' + label : '');
+  else msg = (c > 50 ? 'Much too high' : 'A little high') + (label ? ' · ' + label : '');
   cEl.innerHTML = msg + '<span class="c">' + (c > 0 ? '+' : '') + Math.round(c) + ' cents</span>';
   $$('.sbtn').forEach((b, i) => b.classList.toggle('on', i === si));
+  setTurn(si, c, inTune);
   if (inTune && si >= 0) {
     if (!TN.inSince) TN.inSince = now();
     if (now() - TN.inSince > 0.5 && !TN.done.has(si)) { TN.done.add(si); $$('.sbtn')[si].classList.add('done'); if (TN.done.size === 6) $('#tTip').textContent = 'All six strings are in tune'; }
