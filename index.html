@@ -131,6 +131,7 @@ textarea { width: 100%; min-height: 128px; font: 14px/1.45 var(--mono); }
 .sbtn b { font: 500 20px var(--font); }
 .sbtn span { font: 400 12px var(--mono); color: var(--muted); }
 .sbtn.on { border-color: var(--accent); }
+.sbtn.lock { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--raised); }
 .sbtn.done { border-color: var(--good); }
 .sbtn.done span { color: var(--good); }
 .sbtn.done span::after { content: ' ✓'; }
@@ -291,7 +292,8 @@ code { font: 13px var(--mono); background: var(--raised); padding: 1px 6px; bord
         <div class="turnrow"><svg class="hs" id="hs" viewBox="-40 0 240 220" role="img" aria-label="Headstock showing which peg to turn"></svg>
           <div class="turn" id="tTurn"><b>Which way to turn</b><span>Looking straight at the end of a tuning knob, counterclockwise ↺ tightens the string (higher) and clockwise ↻ loosens it (lower) on most guitars.</span></div></div>
         <div class="strings" id="tStrings"></div>
-        <p class="sub" id="tTip">Tap a string button to hear how it should sound. Some guitars are strung the other way: if the needle moves the wrong way, turn the other way.</p>
+        <p class="sub" id="tLock">Automatic: it finds the string you play. Tap a string to tune just that one.</p>
+        <p class="sub" id="tTip">Tapping a string also plays how it should sound. Thin strings are quiet: pluck firmly near the iPad, or raise Mic sensitivity in Settings. Some guitars are strung the other way: if the needle moves the wrong way, turn the other way.</p>
       </div>
     </section>
 
@@ -706,11 +708,15 @@ function micTick() {
     if (rms > g && rms > mn * 1.5 + g * 0.3 && t - P.lastOnset > 0.12) P.lastOnset = t;
   }
   let note = null;
-  if (rms > g && t > quietUntil) {
+  if (rms > g * 0.4 && t > quietUntil) {
     const ds = MIC.ds, off = 8192 - 4096;
     for (let i = 0; i < 2048; i++) ds[i] = 0.5 * (td[off + 2 * i] + td[off + 2 * i + 1]);
     const r = yin(ds, AC.sampleRate / 2);
-    if (r && r.clar > 0.8 && r.f > 62 && r.f < 1100) { P.f = r.f; P.mf = f2m(r.f); P.clar = r.clar; note = Math.round(P.mf); }
+    if (r && r.f > 62 && r.f < 1100) {
+      /* the tuner keeps following a fading string, judged by how clear the pitch is, not how loud */
+      if (r.clar > (rms > g ? 0.62 : 0.72)) P.tun = { mf: f2m(r.f), clar: r.clar, t };
+      if (rms > g && r.clar > 0.8) { P.f = r.f; P.mf = f2m(r.f); P.clar = r.clar; note = Math.round(P.mf); }
+    }
   }
   if (note === null) { P.cand = null; P.candN = 0; if (rms < g * 0.8 || t <= quietUntil) P.note = null; }
   else {
@@ -820,26 +826,53 @@ function buildTuner() {
     const b = document.createElement('button');
     b.className = 'sbtn'; b.dataset.i = i;
     b.innerHTML = `<b>${pcName(m)}</b><span>string ${6 - i} · ${midiName(m)}</span>`;
-    b.addEventListener('click', () => { pluck(m, 0, 0.7); });
+    b.addEventListener('click', () => { pluck(m, 0, 0.7); setLock(i); });
     box.appendChild(b);
   });
-  TN.done = new Set(); TN.turnKey = null;
+  TN.done = new Set(); TN.turnKey = null; TN.lock = -1;
+  if ($('#tLock')) $('#tLock').textContent = 'Automatic: it finds the string you play. Tap a string to tune just that one.';
   drawHS(-1, '');
+}
+TN.lock = -1; TN.h = []; TN.last = 0;
+function setLock(i) {
+  TN.lock = TN.lock === i ? -1 : i;
+  $$('.sbtn').forEach((b, k) => b.classList.toggle('lock', k === TN.lock));
+  $('#tLock').textContent = TN.lock >= 0 ? `Listening for string ${6 - TN.lock} (${pcName(T()[TN.lock])}) only. Tap it again for automatic.` : 'Automatic: it finds the string you play. Tap a string to tune just that one.';
+  TN.h = []; TN.turnKey = null;
 }
 function tunerTick() {
   const noteEl = $('#tNote'), needle = $('#needle'), cEl = $('#tCents');
   if (!MIC.on) return;
-  if (P.note === null || P.rms < gate()) {
-    needle.classList.remove('intune'); noteEl.classList.remove('intune');
+  const t = now(), r = P.tun;
+  if (r && r !== TN.lastR) {
+    TN.lastR = r;
+    const med = TN.h.length >= 3 ? TN.h.slice().sort((x, y) => x - y)[TN.h.length >> 1] : null;
+    const off = med === null ? 0 : Math.abs(r.mf - med), oct = Math.abs(off - 12) < 1.2;
+    if (med !== null && off > 1.5 && !oct) { TN.odd = (TN.odd || 0) + 1; if (TN.odd < 4) return; TN.h = []; }
+    TN.odd = 0;
+    TN.h.push(r.mf); if (TN.h.length > 7) TN.h.shift();
+  }
+  if (!r || t - r.t > 0.35) {
+    if (t - TN.last > 1.5) { needle.classList.remove('intune'); noteEl.classList.remove('intune'); TN.h = []; }
     return;
   }
-  const mf = P.mf, tn = T();
-  let si = 0, sd = 99;
-  tn.forEach((m, i) => { const d = Math.abs(mf - m); if (d < sd) { sd = d; si = i; } });
-  let ref, label;
-  if (sd < 2.5) { ref = tn[si]; label = 'string ' + (6 - si); } else { ref = Math.round(mf); label = ''; si = -1; }
+  if (TN.h.length < 3) return;
+  /* the middle of the last few readings: steady, and ignores the odd octave slip */
+  const sorted = TN.h.slice().sort((a, b) => a - b);
+  let mf = sorted[sorted.length >> 1];
+  const tn = T();
+  let si = -1, sd = 99, fold = 0;
+  const cands = TN.lock >= 0 ? [TN.lock] : [0, 1, 2, 3, 4, 5];
+  for (const i of cands) for (const o of [0, -12, 12]) {
+    const d = Math.abs(mf + o - tn[i]) + (o ? 0.6 : 0); /* prefer the real octave */
+    if (d < sd) { sd = d; si = i; fold = o; }
+  }
+  let ref;
+  if (TN.lock >= 0 || sd < 2.5) { ref = tn[si]; mf += fold; } else { ref = Math.round(mf); si = -1; }
+  const label = si >= 0 ? 'string ' + (6 - si) : '';
   const cents = (mf - ref) * 100;
-  TN.cents = TN.cents * 0.6 + cents * 0.4;
+  TN.cents = TN.h.length === 3 ? cents : TN.cents * 0.6 + cents * 0.4;
+  TN.last = t;
   const c = TN.cents, inTune = Math.abs(c) <= 5;
   noteEl.firstChild.nodeValue = pcName(ref);
   $('#tOct').textContent = String(Math.floor(ref / 12) - 1);
@@ -847,14 +880,14 @@ function tunerTick() {
   needle.classList.toggle('intune', inTune); noteEl.classList.toggle('intune', inTune);
   let msg;
   if (inTune) msg = 'In tune' + (label ? ' · ' + label : '');
-  else if (c < 0) msg = (c < -50 ? 'Much too low' : 'A little low') + (label ? ' · ' + label : '');
-  else msg = (c > 50 ? 'Much too high' : 'A little high') + (label ? ' · ' + label : '');
+  else if (c < 0) msg = (c < -50 ? (c < -150 ? 'Far too low' : 'Much too low') : 'A little low') + (label ? ' · ' + label : '');
+  else msg = (c > 50 ? (c > 150 ? 'Far too high' : 'Much too high') : 'A little high') + (label ? ' · ' + label : '');
   cEl.innerHTML = msg + '<span class="c">' + (c > 0 ? '+' : '') + Math.round(c) + ' cents</span>';
   $$('.sbtn').forEach((b, i) => b.classList.toggle('on', i === si));
   setTurn(si, c, inTune);
   if (inTune && si >= 0) {
-    if (!TN.inSince) TN.inSince = now();
-    if (now() - TN.inSince > 0.5 && !TN.done.has(si)) { TN.done.add(si); $$('.sbtn')[si].classList.add('done'); if (TN.done.size === 6) $('#tTip').textContent = 'All six strings are in tune'; }
+    if (!TN.inSince) TN.inSince = t;
+    if (t - TN.inSince > 0.5 && !TN.done.has(si)) { TN.done.add(si); $$('.sbtn')[si].classList.add('done'); drawHS(si, ''); if (TN.done.size === 6) $('#tTip').textContent = 'All six strings are in tune'; }
   } else TN.inSince = 0;
 }
 
